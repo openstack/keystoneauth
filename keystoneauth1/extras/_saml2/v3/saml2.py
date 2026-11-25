@@ -167,6 +167,8 @@ class _SamlAuth(requests.auth.AuthBase):
         except KeyError:
             r.headers['Accept'] = _PAOS_HEADER
         else:
+            if isinstance(accept, bytes):
+                accept = accept.decode('latin-1')
             r.headers['Accept'] = ','.join([accept, _PAOS_HEADER])
 
         r.headers['PAOS'] = _PAOS_VER
