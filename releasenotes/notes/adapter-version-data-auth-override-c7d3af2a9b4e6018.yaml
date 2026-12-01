@@ -1,0 +1,7 @@
+---
+fixes:
+  - |
+    ``Adapter.get_all_version_data()`` now honours the adapter's authentication
+    plugin instead of always using the session's default plugin. This allows
+    adapters with different credentials to share a session and supports
+    sessions with no default authentication plugin.

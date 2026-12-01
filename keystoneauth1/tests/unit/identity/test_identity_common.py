@@ -1056,43 +1056,53 @@ class CommonIdentityTests(metaclass=abc.ABCMeta):
         self.stub_url(
             'GET', [], base_url=self.TEST_COMPUTE_PUBLIC, json=nova_disc
         )
-        s = session.Session(auth=self.create_auth_plugin())
-        a = adapter.Adapter(session=s, service_type='compute')
+        auth = self.create_auth_plugin()
+        for name, session_auth, adapter_auth in (
+            ('session', auth, None),
+            ('adapter', None, auth),
+            ('override', plugin.BaseAuthPlugin(), auth),
+        ):
+            with self.subTest(auth=name):
+                s = session.Session(auth=session_auth)
+                a = adapter.Adapter(
+                    session=s, auth=adapter_auth, service_type='compute'
+                )
 
-        data = a.get_all_version_data()
-        self.assertEqual(
-            {
-                'RegionOne': {
-                    'public': {
-                        'compute': [
-                            {
-                                'collection': None,
-                                'max_microversion': None,
-                                'min_microversion': None,
-                                'next_min_version': None,
-                                'not_before': None,
-                                'raw_status': 'stable',
-                                'status': 'CURRENT',
-                                'url': 'https://compute.example.com/nova/public',
-                                'version': '2.0',
-                            },
-                            {
-                                'collection': None,
-                                'max_microversion': '2.35',
-                                'min_microversion': '2.1',
-                                'next_min_version': None,
-                                'not_before': None,
-                                'raw_status': 'stable',
-                                'status': 'CURRENT',
-                                'url': 'https://compute.example.com/nova/public',
-                                'version': '2.1',
-                            },
-                        ]
-                    }
-                }
-            },
-            data,
-        )
+                data = a.get_all_version_data()
+                self.assertEqual(
+                    {
+                        'RegionOne': {
+                            'public': {
+                                'compute': [
+                                    {
+                                        'collection': None,
+                                        'max_microversion': None,
+                                        'min_microversion': None,
+                                        'next_min_version': None,
+                                        'not_before': None,
+                                        'raw_status': 'stable',
+                                        'status': 'CURRENT',
+                                        'url': 'https://compute.example.com/nova/public',
+                                        'version': '2.0',
+                                    },
+                                    {
+                                        'collection': None,
+                                        'max_microversion': '2.35',
+                                        'min_microversion': '2.1',
+                                        'next_min_version': None,
+                                        'not_before': None,
+                                        'raw_status': 'stable',
+                                        'status': 'CURRENT',
+                                        'url': 'https://compute.example.com/nova/public',
+                                        'version': '2.1',
+                                    },
+                                ]
+                            }
+                        }
+                    },
+                    data,
+                )
+                self.assertIs(session_auth, s.auth)
 
     def test_get_all_version_data_service_alias(self):
         cinder_disc = fixture.DiscoveryList(v2=False, v3=False)

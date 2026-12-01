@@ -359,7 +359,11 @@ class _BaseAdapter:
             dictionaries keyed by interface with values being a list of
             :class:`~keystoneauth1.discover.VersionData`.
         """
+        # NOTE(stephenfin): We intentionally *do not* fall back to
+        # self.interface or self.region_name here since we want this to be
+        # explicit.
         return self.session.get_all_version_data(
+            auth=self.auth,
             interface=interface,
             region_name=region_name,
             service_type=self.service_type,
