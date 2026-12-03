@@ -785,7 +785,7 @@ class Session:
         endpoint_override: str | None = None,
         connect_retries: int | None = None,
         logger: logging.Logger | None = None,
-        allow: dict[str, Any] | None = None,
+        allow: discover.DiscoveryFilters | None = None,
         client_name: str | None = None,
         client_version: str | None = None,
         microversion: str | None = None,

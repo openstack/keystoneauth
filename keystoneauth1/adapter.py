@@ -115,7 +115,7 @@ class _BaseAdapter:
     user_agent: str | None
     connect_retries: int | None
     logger: logging.Logger | None
-    allow: dict[str, Any]
+    allow: discover.DiscoveryFilters
     additional_headers: MutableMapping[str, str]
     client_name: str | None = None
     client_version: str | None = None
@@ -143,7 +143,7 @@ class _BaseAdapter:
         user_agent: str | None = None,
         connect_retries: int | None = None,
         logger: logging.Logger | None = None,
-        allow: dict[str, Any] | None = None,
+        allow: discover.DiscoveryFilters | None = None,
         additional_headers: MutableMapping[str, str] | None = None,
         client_name: str | None = None,
         client_version: str | None = None,

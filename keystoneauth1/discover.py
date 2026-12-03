@@ -25,7 +25,7 @@ import copy
 import json
 from collections.abc import Generator, Iterable
 import re
-from typing import Any, cast, Optional, TypeAlias, TYPE_CHECKING
+from typing import Any, cast, Optional, TypeAlias, TypedDict, TYPE_CHECKING
 import urllib.parse
 import warnings
 
@@ -74,6 +74,12 @@ def _get_version_header(service_type: str | None) -> str | None:
     if service_type == 'key-manager':
         return 'key-manager 1.1'
     return None
+
+
+class DiscoveryFilters(TypedDict, total=False):
+    allow_experimental: bool
+    allow_deprecated: bool
+    allow_unknown: bool
 
 
 def get_version_data(
@@ -1188,7 +1194,7 @@ class EndpointData:
     def get_current_versioned_data(
         self,
         session: _Session,
-        allow: dict[str, Any] | None = None,
+        allow: DiscoveryFilters | None = None,
         cache: dict[str, Discover] | None = None,
         project_id: str | None = None,
     ) -> 'EndpointData':
@@ -1228,7 +1234,7 @@ class EndpointData:
     def get_versioned_data(
         self,
         session: _Session,
-        allow: dict[str, Any] | None = None,
+        allow: DiscoveryFilters | None = None,
         cache: dict[str, Discover] | None = None,
         allow_version_hack: bool = True,
         project_id: str | None = None,
@@ -1344,7 +1350,7 @@ class EndpointData:
     def _set_version_info(
         self,
         session: _Session,
-        allow: dict[str, Any],
+        allow: DiscoveryFilters,
         cache: dict[str, Discover] | None,
         allow_version_hack: bool,
         project_id: str | None,
