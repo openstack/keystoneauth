@@ -1,0 +1,13 @@
+---
+fixes:
+  - |
+    The test authentication plugin and loading fixture now select their fake
+    identity endpoint when passed
+    ``interface=keystoneauth1.plugin.AUTH_INTERFACE``, regardless of the
+    requested service type.
+deprecations:
+  - |
+    Passing ``keystoneauth1.plugin.AUTH_INTERFACE`` as the ``service_type``
+    argument to the test authentication plugin or loading fixture is deprecated.
+    Pass it as the ``interface`` argument instead. The legacy form continues
+    to work but now emits a ``DeprecationWarning``.

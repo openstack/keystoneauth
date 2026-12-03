@@ -11,9 +11,11 @@
 # under the License.
 
 import uuid
+import warnings
 
 from keystoneauth1 import exceptions
 from keystoneauth1.identity.v3 import tokenless_auth
+from keystoneauth1 import plugin
 from keystoneauth1 import session
 from keystoneauth1.tests.unit import utils
 
@@ -42,6 +44,59 @@ class TokenlessAuthTest(utils.TestCase):
             project_domain_name=project_domain_name,
         )
         return auth, session.Session(auth=auth)
+
+    def test_identity_endpoint(self):
+        auth, sess = self.create(auth_url=self.TEST_URL)
+
+        for service_type in ('identity', 'IDENTITY'):
+            with self.subTest(service_type=service_type):
+                self.assertEqual(
+                    self.TEST_URL, sess.get_endpoint(service_type=service_type)
+                )
+
+    def test_non_identity_endpoint(self):
+        auth, sess = self.create(auth_url=self.TEST_URL)
+
+        for service_type in (None, '', 'compute'):
+            with self.subTest(service_type=service_type):
+                self.assertIsNone(sess.get_endpoint(service_type=service_type))
+
+    def test_auth_interface(self):
+        auth, sess = self.create(auth_url=self.TEST_URL)
+
+        for service_type in (None, 'identity', 'compute'):
+            with self.subTest(service_type=service_type):
+                with warnings.catch_warnings(record=True) as captured:
+                    warnings.simplefilter('always')
+                    endpoint = sess.get_endpoint(
+                        service_type=service_type,
+                        interface=plugin.AUTH_INTERFACE,
+                    )
+                self.assertEqual(self.TEST_URL, endpoint)
+                self.assertEqual([], captured)
+
+    def test_other_interfaces_do_not_select_auth_endpoint(self):
+        auth, sess = self.create(auth_url=self.TEST_URL)
+
+        for interface in (None, 'public', ['internal', 'public']):
+            with self.subTest(interface=interface):
+                self.assertIsNone(
+                    sess.get_endpoint(
+                        service_type='compute', interface=interface
+                    )
+                )
+
+    def test_legacy_auth_interface_service_type(self):
+        auth, sess = self.create(auth_url=self.TEST_URL)
+
+        with warnings.catch_warnings(record=True) as captured:
+            warnings.simplefilter('always')
+            endpoint = sess.get_endpoint(service_type=plugin.AUTH_INTERFACE)
+
+        self.assertEqual(self.TEST_URL, endpoint)
+        self.assertEqual(1, len(captured))
+        self.assertIs(DeprecationWarning, captured[0].category)
+        self.assertIn('interface=AUTH_INTERFACE', str(captured[0].message))
 
     def test_domain_id_scope_header_pass(self):
         domain_id = uuid.uuid4().hex

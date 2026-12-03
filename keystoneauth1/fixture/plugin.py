@@ -12,6 +12,7 @@
 
 from typing import Any
 import uuid
+import warnings
 
 import fixtures
 
@@ -26,8 +27,17 @@ DEFAULT_TEST_ENDPOINT = 'https://openstack.example.com/%(service_type)s'
 
 
 def _format_endpoint(endpoint: str, **kwargs: Any) -> str:
-    # can't format AUTH_INTERFACE object so replace with string
     if kwargs.get('service_type') is plugin.AUTH_INTERFACE:
+        warnings.warn(
+            'Passing AUTH_INTERFACE as service_type is deprecated. '
+            'Pass interface=AUTH_INTERFACE instead.',
+            DeprecationWarning,
+            stacklevel=3,
+        )
+        kwargs['service_type'] = 'identity'
+
+    # There is no separate auth URL, so use the fake identity endpoint.
+    if kwargs.get('interface') is plugin.AUTH_INTERFACE:
         kwargs['service_type'] = 'identity'
 
     version = kwargs.get('version')
