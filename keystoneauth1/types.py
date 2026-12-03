@@ -15,10 +15,17 @@
 The names listed in __all__ are part of our public API.
 """
 
+from collections.abc import Iterable
 import sys
 from typing import TypeAlias
 
-__all__ = ['AUTH_INTERFACE', 'InterfaceNames', 'InterfaceSelector']
+__all__ = [
+    'AUTH_INTERFACE',
+    'InterfaceNames',
+    'InterfaceSelector',
+    'VersionInput',
+    'VersionTuple',
+]
 
 if sys.version_info < (3, 15):
     from typing_extensions import sentinel
@@ -33,3 +40,12 @@ InterfaceNames: TypeAlias = str | list[str] | tuple[str, ...] | set[str]
 #: Catalog interface preferences or the sentinel requesting the authentication
 #: URL instead of a catalog endpoint.
 InterfaceSelector: TypeAlias = InterfaceNames | AUTH_INTERFACE
+
+#: An unnormalized version supplied as a string, number, or iterable of version
+#: components, accepted by
+#: :func:`keystoneauth1.discover.normalize_version_number`.
+VersionInput: TypeAlias = str | int | float | Iterable[str | int | float]
+
+#: A normalized tuple of numeric version components. Positive infinity denotes
+#: ``latest``.
+VersionTuple: TypeAlias = tuple[int | float, ...]

@@ -24,7 +24,12 @@ from keystoneauth1 import discover
 from keystoneauth1 import exceptions
 from keystoneauth1 import plugin
 from keystoneauth1 import session as ks_session
-from keystoneauth1.types import InterfaceNames, InterfaceSelector
+from keystoneauth1.types import (
+    InterfaceNames,
+    InterfaceSelector,
+    VersionInput,
+    VersionTuple,
+)
 
 LOG = utils.get_logger(__name__)
 
@@ -164,8 +169,8 @@ class BaseIdentityPlugin(plugin.BaseAuthPlugin, metaclass=abc.ABCMeta):
         allow: discover.DiscoveryFilters | None = None,
         allow_version_hack: bool = True,
         skip_discovery: bool = False,
-        min_version: discover._RAW_VERSION_T | None = None,
-        max_version: discover._RAW_VERSION_T | None = None,
+        min_version: VersionInput | None = None,
+        max_version: VersionInput | None = None,
         **kwargs: Any,
     ) -> discover.EndpointData | None:
         """Return a valid endpoint data for a service.
@@ -315,12 +320,12 @@ class BaseIdentityPlugin(plugin.BaseAuthPlugin, metaclass=abc.ABCMeta):
         interface: InterfaceSelector | None = None,
         region_name: str | None = None,
         service_name: str | None = None,
-        version: discover._RAW_VERSION_T | None = None,
+        version: VersionInput | None = None,
         allow: discover.DiscoveryFilters | None = None,
         allow_version_hack: bool = True,
         skip_discovery: bool = False,
-        min_version: discover._RAW_VERSION_T | None = None,
-        max_version: discover._RAW_VERSION_T | None = None,
+        min_version: VersionInput | None = None,
+        max_version: VersionInput | None = None,
         **kwargs: Any,
     ) -> str | None:
         """Return a valid endpoint for a service.
@@ -400,15 +405,15 @@ class BaseIdentityPlugin(plugin.BaseAuthPlugin, metaclass=abc.ABCMeta):
         interface: InterfaceSelector | None = None,
         region_name: str | None = None,
         service_name: str | None = None,
-        version: str | None = None,
+        version: VersionInput | None = None,
         allow: discover.DiscoveryFilters | None = None,
         allow_version_hack: bool = True,
         skip_discovery: bool = False,
         discover_versions: bool = False,
-        min_version: discover._RAW_VERSION_T | None = None,
-        max_version: discover._RAW_VERSION_T | None = None,
+        min_version: VersionInput | None = None,
+        max_version: VersionInput | None = None,
         **kwargs: Any,
-    ) -> discover._PARSED_VERSION_T | None:
+    ) -> VersionTuple | None:
         """Return the major API version for a service.
 
         If a valid token is not present then a new one will be fetched using

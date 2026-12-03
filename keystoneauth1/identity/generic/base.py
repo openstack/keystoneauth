@@ -21,7 +21,7 @@ from keystoneauth1.identity import base
 from keystoneauth1.identity import v2
 from keystoneauth1.identity.v3 import base as v3
 from keystoneauth1 import session as ks_session
-
+from keystoneauth1.types import VersionTuple
 
 LOG = utils.get_logger(__name__)
 
@@ -72,7 +72,7 @@ class BaseGenericPlugin(base.BaseIdentityPlugin, metaclass=abc.ABCMeta):
     def create_plugin(
         self,
         session: ks_session.Session,
-        version: discover._PARSED_VERSION_T,
+        version: VersionTuple,
         url: str,
         raw_status: str | None = None,
     ) -> None | v2.Auth | v3.Auth:

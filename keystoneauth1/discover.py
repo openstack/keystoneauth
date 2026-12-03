@@ -33,6 +33,7 @@ import os_service_types
 
 from keystoneauth1 import _utils as utils
 from keystoneauth1 import exceptions
+from keystoneauth1.types import VersionInput, VersionTuple
 
 if TYPE_CHECKING:
     from keystoneauth1 import adapter as ks_adapter
@@ -41,9 +42,6 @@ if TYPE_CHECKING:
 LOG = utils.get_logger(__name__)
 LATEST = float('inf')
 _SERVICE_TYPES = os_service_types.ServiceTypes()
-
-_RAW_VERSION_T = str | int | float | Iterable[str | int | float]
-_PARSED_VERSION_T = tuple[int | float, ...]
 
 _Session: TypeAlias = 'ks_session.Session | ks_adapter.Adapter'
 
@@ -217,7 +215,7 @@ def get_version_data(
     )
 
 
-def normalize_version_number(version: _RAW_VERSION_T) -> _PARSED_VERSION_T:
+def normalize_version_number(version: VersionInput) -> VersionTuple:
     """Turn a version representation into a tuple.
 
     Examples:
@@ -298,13 +296,13 @@ def normalize_version_number(version: _RAW_VERSION_T) -> _PARSED_VERSION_T:
 
 
 def _normalize_version_args(
-    version: _RAW_VERSION_T | None,
-    min_version: _RAW_VERSION_T | None,
-    max_version: _RAW_VERSION_T | None,
+    version: VersionInput | None,
+    min_version: VersionInput | None,
+    max_version: VersionInput | None,
     service_type: str | None = None,
-) -> tuple[_PARSED_VERSION_T | None, _PARSED_VERSION_T | None]:
-    normalized_min_version: _PARSED_VERSION_T | None
-    normalized_max_version: _PARSED_VERSION_T | None
+) -> tuple[VersionTuple | None, VersionTuple | None]:
+    normalized_min_version: VersionTuple | None
+    normalized_max_version: VersionTuple | None
     # The sins of our fathers become the blood on our hands.
     # If a user requests an old-style service type such as volumev2, then they
     # are inherently requesting the major API version 2. It's not a good
@@ -407,7 +405,7 @@ def _normalize_version_args(
     return normalized_min_version, normalized_max_version
 
 
-def version_to_string(version: _PARSED_VERSION_T) -> str:
+def version_to_string(version: VersionTuple) -> str:
     """Turn a version tuple into a string.
 
     :param version: A version represented as a tuple of ints.  As a special
@@ -422,9 +420,9 @@ def version_to_string(version: _PARSED_VERSION_T) -> str:
 
 
 def version_between(
-    min_version: _RAW_VERSION_T | None,
-    max_version: _RAW_VERSION_T | None,
-    candidate: _RAW_VERSION_T,
+    min_version: VersionInput | None,
+    max_version: VersionInput | None,
+    candidate: VersionInput,
 ) -> bool:
     """Determine whether a candidate version is within a specified range.
 
@@ -469,9 +467,7 @@ def version_between(
     return True
 
 
-def version_match(
-    required: _PARSED_VERSION_T, candidate: _PARSED_VERSION_T
-) -> bool:
+def version_match(required: VersionTuple, candidate: VersionTuple) -> bool:
     """Test that an available version satisfies the required version.
 
     To be suitable a version must be of the same major version as required
@@ -496,7 +492,7 @@ def version_match(
 
 
 def _latest_soft_match(
-    required: _PARSED_VERSION_T | None, candidate: _PARSED_VERSION_T
+    required: VersionTuple | None, candidate: VersionTuple
 ) -> bool:
     if not required:
         return False
@@ -557,7 +553,7 @@ def _combine_relative_url(discovery_url: str, version_url: str) -> str:
     ).geturl()
 
 
-def _version_from_url(url: str | None) -> _PARSED_VERSION_T | None:
+def _version_from_url(url: str | None) -> VersionTuple | None:
     if not url:
         return None
 
@@ -798,7 +794,7 @@ class Discover:
 
     def data_for(
         self,
-        version: _RAW_VERSION_T,
+        version: VersionInput,
         *,
         allow_experimental: bool = False,
         allow_deprecated: bool = True,
@@ -837,7 +833,7 @@ class Discover:
 
     def url_for(
         self,
-        version: _RAW_VERSION_T,
+        version: VersionInput,
         *,
         allow_experimental: bool = False,
         allow_deprecated: bool = True,
@@ -868,16 +864,8 @@ class Discover:
     def versioned_data_for(
         self,
         url: str | None = None,
-        min_version: str
-        | int
-        | float
-        | Iterable[str | int | float]
-        | None = None,
-        max_version: str
-        | int
-        | float
-        | Iterable[str | int | float]
-        | None = None,
+        min_version: VersionInput | None = None,
+        max_version: VersionInput | None = None,
         *,
         allow_experimental: bool = False,
         allow_deprecated: bool = True,
@@ -962,16 +950,8 @@ class Discover:
 
     def versioned_url_for(
         self,
-        min_version: str
-        | int
-        | float
-        | Iterable[str | int | float]
-        | None = None,
-        max_version: str
-        | int
-        | float
-        | Iterable[str | int | float]
-        | None = None,
+        min_version: VersionInput | None = None,
+        max_version: VersionInput | None = None,
         *,
         allow_experimental: bool = False,
         allow_deprecated: bool = True,
@@ -1006,12 +986,12 @@ class VersionData(dict[str, Any]):
 
     def __init__(
         self,
-        version: _PARSED_VERSION_T | str | None,
+        version: VersionTuple | str | None,
         url: str,
         collection: str | None = None,
-        max_microversion: _PARSED_VERSION_T | str | None = None,
-        min_microversion: _PARSED_VERSION_T | str | None = None,
-        next_min_version: _PARSED_VERSION_T | str | None = None,
+        max_microversion: VersionTuple | str | None = None,
+        min_microversion: VersionTuple | str | None = None,
+        next_min_version: VersionTuple | str | None = None,
         not_before: str | None = None,
         status: str = 'CURRENT',
         raw_status: str | None = None,
@@ -1028,9 +1008,9 @@ class VersionData(dict[str, Any]):
         self['raw_status'] = raw_status
 
     @property
-    def version(self) -> _PARSED_VERSION_T | None:
+    def version(self) -> VersionTuple | None:
         """The normalized version of the endpoint."""
-        return cast(_PARSED_VERSION_T | None, self.get('version'))
+        return cast(VersionTuple | None, self.get('version'))
 
     @property
     def url(self) -> str:
@@ -1046,20 +1026,20 @@ class VersionData(dict[str, Any]):
         return cast(str | None, self.get('collection'))
 
     @property
-    def min_microversion(self) -> _PARSED_VERSION_T | None:
+    def min_microversion(self) -> VersionTuple | None:
         """The minimum microversion supported by the endpoint.
 
         May be None.
         """
-        return cast(_PARSED_VERSION_T | None, self.get('min_microversion'))
+        return cast(VersionTuple | None, self.get('min_microversion'))
 
     @property
-    def max_microversion(self) -> _PARSED_VERSION_T | None:
+    def max_microversion(self) -> VersionTuple | None:
         """The maximum microversion supported by the endpoint.
 
         May be None.
         """
-        return cast(_PARSED_VERSION_T | None, self.get('max_microversion'))
+        return cast(VersionTuple | None, self.get('max_microversion'))
 
     # TODO(stephenfin): Use enum
     @property
@@ -1106,10 +1086,10 @@ class EndpointData:
         interface: str | None = None,
         endpoint_id: str | None = None,
         raw_endpoint: dict[str, Any] | None = None,
-        api_version: _PARSED_VERSION_T | None = None,
+        api_version: VersionTuple | None = None,
         major_version: str | None = None,
-        min_microversion: _PARSED_VERSION_T | None = None,
-        max_microversion: _PARSED_VERSION_T | None = None,
+        min_microversion: VersionTuple | None = None,
+        max_microversion: VersionTuple | None = None,
         next_min_version: str | None = None,
         not_before: str | None = None,
         status: str | None = None,
@@ -1239,12 +1219,8 @@ class EndpointData:
         allow_version_hack: bool = True,
         project_id: str | None = None,
         discover_versions: bool = True,
-        min_version: (
-            str | int | float | Iterable[str | int | float] | None
-        ) = None,
-        max_version: (
-            str | int | float | Iterable[str | int | float] | None
-        ) = None,
+        min_version: VersionInput | None = None,
+        max_version: VersionInput | None = None,
     ) -> 'EndpointData':
         """Run version discovery for the service described.
 
@@ -1355,8 +1331,8 @@ class EndpointData:
         allow_version_hack: bool,
         project_id: str | None,
         discover_versions: bool,
-        min_version: _PARSED_VERSION_T | None,
-        max_version: _PARSED_VERSION_T | None,
+        min_version: VersionTuple | None,
+        max_version: VersionTuple | None,
     ) -> None:
         match_url = None
 
@@ -1464,8 +1440,8 @@ class EndpointData:
         self,
         session: _Session,
         cache: dict[str, Discover] | None,
-        min_version: _PARSED_VERSION_T | None,
-        max_version: _PARSED_VERSION_T | None,
+        min_version: VersionTuple | None,
+        max_version: VersionTuple | None,
         project_id: str | None,
         allow_version_hack: bool,
         discover_versions: bool,
@@ -1546,8 +1522,8 @@ class EndpointData:
         self,
         project_id: str | None,
         allow_version_hack: bool = True,
-        min_version: _PARSED_VERSION_T | None = None,
-        max_version: _PARSED_VERSION_T | None = None,
+        min_version: VersionTuple | None = None,
+        max_version: VersionTuple | None = None,
     ) -> Generator[str, None, None]:
         """Find potential locations for version discovery URLs.
 

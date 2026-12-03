@@ -17,6 +17,7 @@ from typing import Any
 from keystoneauth1 import discover
 from keystoneauth1 import plugin
 from keystoneauth1 import session as ks_session
+from keystoneauth1.types import VersionTuple
 
 SERVICE_AUTH_HEADER_NAME = 'X-Service-Token'
 
@@ -125,7 +126,7 @@ class ServiceTokenAuthWrapper(plugin.BaseAuthPlugin):
 
     def get_api_major_version(
         self, session: ks_session.Session, **kwargs: Any
-    ) -> tuple[int | float, ...] | None:
+    ) -> VersionTuple | None:
         return self.user_auth.get_api_major_version(session, **kwargs)
 
     def get_user_id(self, session: ks_session.Session) -> str | None:
