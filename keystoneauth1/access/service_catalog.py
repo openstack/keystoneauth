@@ -22,6 +22,7 @@ from typing import Any, Self
 
 from keystoneauth1 import discover
 from keystoneauth1 import exceptions
+from keystoneauth1.types import InterfaceNames
 
 _SERVICE_CATALOG_T = list[dict[str, Any]]
 
@@ -140,7 +141,7 @@ class ServiceCatalog(metaclass=abc.ABCMeta):
         return catalog
 
     def _get_interface_list(
-        self, interface: str | list[str] | tuple[str] | set[str] | None
+        self, interface: InterfaceNames | None
     ) -> list[str]:
         if not interface:
             return []
@@ -151,7 +152,7 @@ class ServiceCatalog(metaclass=abc.ABCMeta):
     def get_endpoints_data(
         self,
         service_type: str | None = None,
-        interface: str | list[str] | tuple[str] | set[str] | None = None,
+        interface: InterfaceNames | None = None,
         region_name: str | None = None,
         service_name: str | None = None,
         service_id: str | None = None,
@@ -317,7 +318,7 @@ class ServiceCatalog(metaclass=abc.ABCMeta):
     def get_endpoints(
         self,
         service_type: str | None = None,
-        interface: str | list[str] | tuple[str] | set[str] | None = None,
+        interface: InterfaceNames | None = None,
         region_name: str | None = None,
         service_name: str | None = None,
         service_id: str | None = None,
@@ -350,7 +351,7 @@ class ServiceCatalog(metaclass=abc.ABCMeta):
     def get_endpoint_data_list(
         self,
         service_type: str | None = None,
-        interface: str | list[str] | tuple[str] | set[str] | None = 'public',
+        interface: InterfaceNames | None = 'public',
         region_name: str | None = None,
         service_name: str | None = None,
         service_id: str | None = None,
@@ -388,7 +389,7 @@ class ServiceCatalog(metaclass=abc.ABCMeta):
     def get_urls(
         self,
         service_type: str | None = None,
-        interface: str | list[str] | tuple[str] | set[str] | None = 'public',
+        interface: InterfaceNames | None = 'public',
         region_name: str | None = None,
         service_name: str | None = None,
         service_id: str | None = None,
@@ -426,7 +427,7 @@ class ServiceCatalog(metaclass=abc.ABCMeta):
     def url_for(
         self,
         service_type: str | None = None,
-        interface: str | list[str] | tuple[str] | set[str] | None = 'public',
+        interface: InterfaceNames | None = 'public',
         region_name: str | None = None,
         service_name: str | None = None,
         service_id: str | None = None,
@@ -462,7 +463,7 @@ class ServiceCatalog(metaclass=abc.ABCMeta):
     def endpoint_data_for(
         self,
         service_type: str | None = None,
-        interface: str | list[str] | tuple[str] | set[str] | None = 'public',
+        interface: InterfaceNames | None = 'public',
         region_name: str | None = None,
         service_name: str | None = None,
         service_id: str | None = None,

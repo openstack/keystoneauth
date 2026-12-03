@@ -21,17 +21,13 @@ from typing import (
 
 from keystoneauth1.access import access
 from keystoneauth1 import discover
+from keystoneauth1.types import AUTH_INTERFACE as AUTH_INTERFACE  # noqa: F401
+from keystoneauth1.types import InterfaceNames
 
 if TYPE_CHECKING:
     from keystoneauth1 import session as ks_session
 
-# NOTE(jamielennox): The AUTH_INTERFACE is a special value that can be
-# requested from get_endpoint. If a plugin receives this as the value of
-# 'interface' it should return the initial URL that was passed to the plugin.
-AUTH_INTERFACE = object()
-
 IDENTITY_AUTH_HEADER_NAME = 'X-Auth-Token'
-
 
 BaseAuthPluginT = TypeVar(
     'BaseAuthPluginT', bound='BaseAuthPlugin', covariant=True
@@ -204,7 +200,7 @@ class BaseAuthPlugin:
     def get_all_version_data(
         self,
         session: 'ks_session.Session',
-        interface: str | list[str] | None = 'public',
+        interface: InterfaceNames | None = 'public',
         region_name: str | None = None,
         service_type: str | None = None,
     ) -> dict[str, dict[str, dict[str, list[discover.VersionData]]]]:
