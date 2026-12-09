@@ -39,6 +39,7 @@ from keystoneauth1 import _utils as utils
 from keystoneauth1 import discover
 from keystoneauth1 import exceptions
 from keystoneauth1 import plugin
+from keystoneauth1.types import InterfaceNames
 
 try:
     import netaddr
@@ -1499,7 +1500,7 @@ class Session:
     def get_all_version_data(
         self,
         auth: plugin.BaseAuthPlugin | None = None,
-        interface: str | list[str] | None = 'public',
+        interface: InterfaceNames | None = 'public',
         region_name: str | None = None,
         service_type: str | None = None,
     ) -> dict[str, dict[str, dict[str, list[discover.VersionData]]]]:

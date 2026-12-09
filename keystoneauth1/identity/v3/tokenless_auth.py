@@ -101,10 +101,12 @@ class TokenlessAuth(plugin.BaseAuthPlugin, metaclass=abc.ABCMeta):
             return None
         return scope_headers
 
+    # FIXME(stephenfin): Passing `AUTH_INTERFACE` via service_type is weird. We
+    # should pass it via an interface argument instead.
     def get_endpoint(
         self,
         session: 'ks_session.Session',
-        service_type: str | None = None,
+        service_type: str | plugin.AUTH_INTERFACE | None = None,
         **kwargs: Any,
     ) -> str | None:
         """Return a valid endpoint for a service.

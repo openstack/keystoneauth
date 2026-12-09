@@ -24,6 +24,7 @@ from keystoneauth1 import discover
 from keystoneauth1 import exceptions
 from keystoneauth1 import plugin
 from keystoneauth1 import session as ks_session
+from keystoneauth1.types import InterfaceNames, InterfaceSelector
 
 LOG = utils.get_logger(__name__)
 
@@ -157,7 +158,7 @@ class BaseIdentityPlugin(plugin.BaseAuthPlugin, metaclass=abc.ABCMeta):
         endpoint_override: str | None = None,
         discover_versions: bool = True,
         service_type: str | None = None,
-        interface: str | None = None,
+        interface: InterfaceSelector | None = None,
         region_name: str | None = None,
         service_name: str | None = None,
         allow: dict[str, Any] | None = None,
@@ -241,7 +242,11 @@ class BaseIdentityPlugin(plugin.BaseAuthPlugin, metaclass=abc.ABCMeta):
                 service_url=endpoint_override,
                 catalog_url=endpoint_override,
                 service_type=service_type,
-                interface=interface,
+                # FIXME(stephenfin): This is necessary because a user can
+                # provide a collection of interface preferences, but
+                # EndpointData only expects a single interface. We should
+                # ignore interface here.
+                interface=interface,  # type: ignore[arg-type]
                 region_name=region_name,
                 service_name=service_name,
             )
@@ -309,7 +314,7 @@ class BaseIdentityPlugin(plugin.BaseAuthPlugin, metaclass=abc.ABCMeta):
         self,
         session: ks_session.Session,
         service_type: str | None = None,
-        interface: str | None = None,
+        interface: InterfaceSelector | None = None,
         region_name: str | None = None,
         service_name: str | None = None,
         version: discover._RAW_VERSION_T | None = None,
@@ -394,7 +399,7 @@ class BaseIdentityPlugin(plugin.BaseAuthPlugin, metaclass=abc.ABCMeta):
         *,
         endpoint_override: str | None = None,
         service_type: str | None = None,
-        interface: str | None = None,
+        interface: InterfaceSelector | None = None,
         region_name: str | None = None,
         service_name: str | None = None,
         version: str | None = None,
@@ -534,7 +539,7 @@ class BaseIdentityPlugin(plugin.BaseAuthPlugin, metaclass=abc.ABCMeta):
     def get_all_version_data(
         self,
         session: ks_session.Session,
-        interface: str | list[str] | None = 'public',
+        interface: InterfaceNames | None = 'public',
         region_name: str | None = None,
         service_type: str | None = None,
     ) -> dict[str, dict[str, dict[str, list[discover.VersionData]]]]:

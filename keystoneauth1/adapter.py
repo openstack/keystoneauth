@@ -24,6 +24,7 @@ from keystoneauth1 import _fair_semaphore
 from keystoneauth1 import discover
 from keystoneauth1 import plugin
 from keystoneauth1 import session as _session
+from keystoneauth1.types import InterfaceNames, InterfaceSelector
 
 
 class _BaseAdapter:
@@ -106,7 +107,7 @@ class _BaseAdapter:
     session: _session.Session
     service_type: str | None
     service_name: str | None
-    interface: str | list[str] | None
+    interface: InterfaceSelector | None
     region_name: str | None
     endpoint_override: str | None
     version: str | None
@@ -134,7 +135,7 @@ class _BaseAdapter:
         session: _session.Session,
         service_type: str | None = None,
         service_name: str | None = None,
-        interface: str | list[str] | None = None,
+        interface: InterfaceSelector | None = None,
         region_name: str | None = None,
         endpoint_override: str | None = None,
         version: str | None = None,
@@ -344,7 +345,7 @@ class _BaseAdapter:
 
     def get_all_version_data(
         self,
-        interface: str | list[str] | None = 'public',
+        interface: InterfaceNames | None = 'public',
         region_name: str | None = None,
     ) -> dict[str, dict[str, dict[str, list[discover.VersionData]]]]:
         """Get data about all versions of a service.
