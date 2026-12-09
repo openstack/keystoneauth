@@ -388,7 +388,7 @@ class Session:
         app_name: str | None = None,
         app_version: str | None = None,
         additional_user_agent: list[tuple[str, str]] | None = None,
-        discovery_cache: dict[str, Any] | None = None,
+        discovery_cache: dict[str, discover.Discover] | None = None,
         split_loggers: bool | None = None,
         collect_timing: bool = False,
         rate_semaphore: AbstractContextManager[None] | None = None,

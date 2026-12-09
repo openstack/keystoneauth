@@ -1229,20 +1229,16 @@ class EndpointData:
         self,
         session: _Session,
         allow: dict[str, Any] | None = None,
-        cache: dict[str, Any] | None = None,
+        cache: dict[str, Discover] | None = None,
         allow_version_hack: bool = True,
         project_id: str | None = None,
         discover_versions: bool = True,
-        min_version: str
-        | int
-        | float
-        | Iterable[str | int | float]
-        | None = None,
-        max_version: str
-        | int
-        | float
-        | Iterable[str | int | float]
-        | None = None,
+        min_version: (
+            str | int | float | Iterable[str | int | float] | None
+        ) = None,
+        max_version: (
+            str | int | float | Iterable[str | int | float] | None
+        ) = None,
     ) -> 'EndpointData':
         """Run version discovery for the service described.
 
