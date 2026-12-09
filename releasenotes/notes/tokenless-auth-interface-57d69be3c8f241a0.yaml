@@ -1,0 +1,14 @@
+---
+fixes:
+  - |
+    The tokenless authentication plugin now supports passing
+    ``keystoneauth1.plugin.AUTH_INTERFACE`` as the ``interface`` argument to
+    ``get_endpoint``, returning the authentication URL regardless of the
+    requested service type, consistently with identity plugins.
+deprecations:
+  - |
+    Passing ``keystoneauth1.plugin.AUTH_INTERFACE`` as the ``service_type``
+    argument to the tokenless authentication plugin's ``get_endpoint`` method
+    is deprecated. Pass it as the ``interface`` argument instead. The legacy
+    form continues to return the authentication URL but now emits a
+    ``DeprecationWarning``.

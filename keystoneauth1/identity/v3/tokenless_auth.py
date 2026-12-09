@@ -12,9 +12,11 @@
 
 import abc
 from typing import Any, TYPE_CHECKING
+import warnings
 
 from keystoneauth1 import _utils as utils
 from keystoneauth1 import plugin
+from keystoneauth1.types import InterfaceSelector
 
 if TYPE_CHECKING:
     from keystoneauth1 import session as ks_session
@@ -101,23 +103,36 @@ class TokenlessAuth(plugin.BaseAuthPlugin, metaclass=abc.ABCMeta):
             return None
         return scope_headers
 
-    # FIXME(stephenfin): Passing `AUTH_INTERFACE` via service_type is weird. We
-    # should pass it via an interface argument instead.
     def get_endpoint(
         self,
         session: 'ks_session.Session',
         service_type: str | plugin.AUTH_INTERFACE | None = None,
+        *,
+        interface: InterfaceSelector | None = None,
         **kwargs: Any,
     ) -> str | None:
         """Return a valid endpoint for a service.
 
         :param session: A session object that can be used for communication.
         :param service_type: The type of service to lookup the endpoint for.
-            This plugin will return None (failure) if service_type is not
-            provided.
+            Only the identity service is supported. Passing
+            ``keystoneauth1.plugin.AUTH_INTERFACE`` here is deprecated; use
+            the interface parameter instead.
+        :param interface: Passing ``keystoneauth1.plugin.AUTH_INTERFACE``
+            returns the authentication URL regardless of service_type.
+            Other values are ignored.
         :return: A valid endpoint URL or None if not available.
         """
-        if service_type is plugin.AUTH_INTERFACE or (
+        if service_type is plugin.AUTH_INTERFACE:
+            warnings.warn(
+                'Passing AUTH_INTERFACE as service_type is deprecated. '
+                'Pass interface=AUTH_INTERFACE instead.',
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return self.auth_url
+
+        if interface is plugin.AUTH_INTERFACE or (
             service_type and service_type.lower() == 'identity'
         ):
             return self.auth_url

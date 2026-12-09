@@ -242,11 +242,9 @@ class BaseIdentityPlugin(plugin.BaseAuthPlugin, metaclass=abc.ABCMeta):
                 service_url=endpoint_override,
                 catalog_url=endpoint_override,
                 service_type=service_type,
-                # FIXME(stephenfin): This is necessary because a user can
-                # provide a collection of interface preferences, but
-                # EndpointData only expects a single interface. We should
-                # ignore interface here.
-                interface=interface,  # type: ignore[arg-type]
+                # NOTE(stephenfin): EndpointData expects a single interface. If
+                # the user provides a preference collection, we must ignore it.
+                interface=interface if isinstance(interface, str) else None,
                 region_name=region_name,
                 service_name=service_name,
             )
