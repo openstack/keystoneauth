@@ -21,8 +21,11 @@ from typing import (
 
 from keystoneauth1.access import access
 from keystoneauth1 import discover
-from keystoneauth1.types import AUTH_INTERFACE as AUTH_INTERFACE  # noqa: F401
-from keystoneauth1.types import InterfaceNames
+from keystoneauth1.types import (  # noqa: F401
+    AUTH_INTERFACE as AUTH_INTERFACE,
+    InterfaceNames,
+    VersionTuple,
+)
 
 if TYPE_CHECKING:
     from keystoneauth1 import session as ks_session
@@ -164,7 +167,7 @@ class BaseAuthPlugin:
         *,
         endpoint_override: str | None = None,
         **kwargs: Any,
-    ) -> tuple[int | float, ...] | None:
+    ) -> VersionTuple | None:
         """Get the major API version from the endpoint.
 
         :param session: A session object that can be used for communication.

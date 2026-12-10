@@ -14,9 +14,9 @@
 import os_service_types
 
 from keystoneauth1.exceptions import base
+from keystoneauth1.types import VersionTuple
 
 _SERVICE_TYPES = os_service_types.ServiceTypes()
-
 
 __all__ = (
     'DiscoveryFailure',
@@ -25,8 +25,6 @@ __all__ = (
     'ImpliedMaxVersionMismatch',
     'VersionNotAvailable',
 )
-
-_PARSED_VERSION_T = tuple[int | float, ...]
 
 
 class DiscoveryFailure(base.ClientException):
@@ -40,9 +38,7 @@ class VersionNotAvailable(DiscoveryFailure):
 class ImpliedVersionMismatch(ValueError):
     label = 'version'
 
-    def __init__(
-        self, service_type: str, implied: _PARSED_VERSION_T, given: str
-    ):
+    def __init__(self, service_type: str, implied: VersionTuple, given: str):
         super().__init__(
             f"service_type {service_type} was given which implies major API "
             f"version {str(implied[0])} but {self.label} of {given} was also "

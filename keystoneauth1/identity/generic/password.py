@@ -10,12 +10,12 @@
 # License for the specific language governing permissions and limitations
 # under the License.
 
-
 from keystoneauth1 import discover
 from keystoneauth1.identity.generic import base
 from keystoneauth1.identity import v2
 from keystoneauth1.identity import v3
 from keystoneauth1 import session as ks_session
+from keystoneauth1.types import VersionTuple
 
 
 class Password(base.BaseGenericPlugin):
@@ -77,7 +77,7 @@ class Password(base.BaseGenericPlugin):
     def create_plugin(
         self,
         session: ks_session.Session,
-        version: discover._PARSED_VERSION_T,
+        version: VersionTuple,
         url: str,
         raw_status: str | None = None,
     ) -> None | v2.Password | v3.Password:

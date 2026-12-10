@@ -39,7 +39,7 @@ from keystoneauth1 import _utils as utils
 from keystoneauth1 import discover
 from keystoneauth1 import exceptions
 from keystoneauth1 import plugin
-from keystoneauth1.types import InterfaceNames
+from keystoneauth1.types import InterfaceNames, VersionTuple
 
 try:
     import netaddr
@@ -1485,7 +1485,7 @@ class Session:
 
     def get_api_major_version(
         self, auth: plugin.BaseAuthPlugin | None = None, **kwargs: Any
-    ) -> tuple[int | float, ...] | None:
+    ) -> VersionTuple | None:
         """Get the major API version as provided by the auth plugin.
 
         :param auth: The auth plugin to use for token. Overrides the plugin on

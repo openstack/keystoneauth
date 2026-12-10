@@ -24,7 +24,12 @@ from keystoneauth1 import _fair_semaphore
 from keystoneauth1 import discover
 from keystoneauth1 import plugin
 from keystoneauth1 import session as _session
-from keystoneauth1.types import InterfaceNames, InterfaceSelector
+from keystoneauth1.types import (
+    InterfaceNames,
+    InterfaceSelector,
+    VersionInput,
+    VersionTuple,
+)
 
 
 class _BaseAdapter:
@@ -110,7 +115,7 @@ class _BaseAdapter:
     interface: InterfaceSelector | None
     region_name: str | None
     endpoint_override: str | None
-    version: str | None
+    version: VersionInput | None
     auth: plugin.BaseAuthPlugin | None
     user_agent: str | None
     connect_retries: int | None
@@ -121,8 +126,8 @@ class _BaseAdapter:
     client_version: str | None = None
     allow_version_hack: bool | None
     global_request_id: str | None
-    min_version: str | None
-    max_version: str | None
+    min_version: VersionInput | None
+    max_version: VersionInput | None
     default_microversion: str | None
     status_code_retries: int | None
     retriable_status_codes: list[int] | None
@@ -138,7 +143,7 @@ class _BaseAdapter:
         interface: InterfaceSelector | None = None,
         region_name: str | None = None,
         endpoint_override: str | None = None,
-        version: str | None = None,
+        version: VersionInput | None = None,
         auth: plugin.BaseAuthPlugin | None = None,
         user_agent: str | None = None,
         connect_retries: int | None = None,
@@ -149,8 +154,8 @@ class _BaseAdapter:
         client_version: str | None = None,
         allow_version_hack: bool | None = None,
         global_request_id: str | None = None,
-        min_version: str | None = None,
-        max_version: str | None = None,
+        min_version: VersionInput | None = None,
+        max_version: VersionInput | None = None,
         default_microversion: str | None = None,
         status_code_retries: int | None = None,
         retriable_status_codes: list[int] | None = None,
@@ -372,7 +377,7 @@ class _BaseAdapter:
 
     def get_api_major_version(
         self, auth: plugin.BaseAuthPlugin | None = None, **kwargs: Any
-    ) -> tuple[int | float, ...] | None:
+    ) -> VersionTuple | None:
         """Get the major API version as provided by the auth plugin.
 
         :param auth: The auth plugin to use for token. Overrides the plugin on
