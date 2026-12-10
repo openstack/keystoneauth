@@ -352,6 +352,8 @@ class _BaseAdapter:
         self,
         interface: InterfaceNames | None = 'public',
         region_name: str | None = None,
+        *,
+        auth: plugin.BaseAuthPlugin | None = None,
     ) -> dict[str, dict[str, dict[str, list[discover.VersionData]]]]:
         """Get data about all versions of a service.
 
@@ -361,6 +363,8 @@ class _BaseAdapter:
         :param region_name: Region of endpoints to get version data for. A
             value of None indicates that all regions should be queried.
             (optional, defaults to None)
+        :param auth: The auth plugin to use for token. Overrides the plugin on
+            the adapter or session. (optional)
         :returns: A dictionary keyed by region_name with values containing
             dictionaries keyed by interface with values being a list of
             :class:`~keystoneauth1.discover.VersionData`.
@@ -369,7 +373,7 @@ class _BaseAdapter:
         # self.interface or self.region_name here since we want this to be
         # explicit.
         return self.session.get_all_version_data(
-            auth=self.auth,
+            auth=auth or self.auth,
             interface=interface,
             region_name=region_name,
             service_type=self.service_type,

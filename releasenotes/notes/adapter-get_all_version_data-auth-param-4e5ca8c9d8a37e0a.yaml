@@ -1,0 +1,6 @@
+---
+features:
+  - |
+    The ``Adapter.get_all_version_data`` now accepts an ``auth`` parameter,
+    allowing overriding of auth on an individual request and aligning the
+    method with other discovery methods on ``Adapter``.
