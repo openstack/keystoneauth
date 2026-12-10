@@ -20,7 +20,7 @@ dependencies = [
     # interaction with openstack APIs) where oslo and associated transient
     # dependencies are not desired.
     "iso8601>=2.0.0", # MIT
-    "requests>=2.14.2", # Apache-2.0
+    "requests>=2.34.0", # Apache-2.0
     "stevedore>=5.9.1", # Apache-2.0
     "os-service-types>=1.2.0", # Apache-2.0
     "typing-extensions>=4.16", # PSF
@@ -69,7 +69,6 @@ types = [
     "mypy",
     "types-lxml",
     "types-PyYAML",
-    "types-requests>=2.32.4.20260107",
     "types-simplejson",
     # NOTE(stephenfin): We would like an `{include-extras "foo"}` option
     # here to avoid duplicating extras. Instead, we just rely on tox.ini
